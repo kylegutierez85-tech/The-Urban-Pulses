@@ -1,0 +1,87 @@
+<html>
+<head>
+    <style>
+        body { 
+            background: #e0f7fa; 
+            font-family: 'Courier New', Courier, monospace; 
+            text-align: center; 
+            overflow: hidden;
+        }
+        #game-canvas {
+            background: #90a4ae; /* Asphalt color */
+            border: 10px solid #546e7a;
+            position: relative;
+            width: 500px;
+            height: 300px;
+            margin: 20px auto;
+            overflow: hidden;
+            border-radius: 20px;
+        }
+        .car {
+            position: absolute;
+            font-size: 30px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .car:hover { transform: scale(1.2); }
+        #score-board { font-size: 20px; font-weight: bold; color: #0074D9; }
+        .instructions { font-size: 14px; color: #555; }
+    </style>
+</head>
+<body>
+    <h2>🚦 MINI-GAME: TRAFFIC PULSE</h2>
+    <p class="instructions">Civil Engineer Alert! Cars are stalling! <br><b>Click the cars</b> to keep them moving and clear the intersection.</p>
+    
+    <div id="score-board">Flow Rate: <span id="score">0</span> vph</div>
+    
+    <div id="game-canvas" onclick="checkMiss(event)">
+        </div>
+
+    <script>
+        let score = 0;
+        const canvas = document.getElementById('game-canvas');
+        const scoreDisplay = document.getElementById('score');
+
+        function createCar() {
+            const car = document.createElement('div');
+            car.className = 'car';
+            car.innerHTML = '🚗';
+            
+            // Random position
+            const x = Math.random() * 450;
+            const y = Math.random() * 250;
+            
+            car.style.left = x + 'px';
+            car.style.top = y + 'px';
+            
+            // If user clicks the car
+            car.onclick = function(e) {
+                e.stopPropagation();
+                score += 10;
+                scoreDisplay.innerText = score;
+                canvas.removeChild(car);
+            };
+
+            canvas.appendChild(car);
+
+            // Car disappears if not clicked (Traffic Jam!)
+            setTimeout(() => {
+                if (car.parentNode === canvas) {
+                    canvas.removeChild(car);
+                    if(score > 0) score -= 5;
+                    scoreDisplay.innerText = score;
+                }
+            }, 2000);
+        }
+
+        // Start spawning cars
+        setInterval(createCar, 1000);
+
+        function checkMiss(e) {
+            // Penalize clicking empty asphalt
+            if (score > 0) score -= 2;
+            scoreDisplay.innerText = score;
+        }
+    </script>
+</body>
+</html>
